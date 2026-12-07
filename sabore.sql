@@ -70,6 +70,19 @@ CREATE TABLE Comentarios (
         REFERENCES Receitas(id)
 );
 
+CREATE TABLE Curtidas(
+      id INT PRIMARY KEY AUTO_INCREMENT,
+      id_usuario INT NOT NULL,
+      id_receita INT NOT NULL,
+      data_curtida DATE,
+
+    FOREIGN KEY (id_usuario)
+        REFERENCES Usuario(id),
+    FOREIGN KEY (id_receita)
+        REFERENCES Receitas(id)
+    
+);
+
 -- inserts usuarios
 
 INSERT INTO Usuario (nome, email, senha, data_nasc, descricao) VALUES
