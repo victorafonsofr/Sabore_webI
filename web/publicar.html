@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saborê - Publicar receita</title>
+    <link rel="stylesheet" href="/assets/style.css">
+    <link rel="stylesheet" href="/assets/app.css">
+    <link rel="shortcut icon" href="/assets/icons/favicon_io (2)/favicon-32x32.png" type="image/x-icon">
+</head>
+<body>
+    <nav>
+        <div class="nav-bar">
+            <a href="/index.html"><img class="img-logo" src="/assets/icons/favicon_io (2)/android-chrome-192x192.png" alt="Logo Saborê"></a>
+            <a href="/index.html">Início</a>
+            <a href="/index.html#receitas">Receitas principais</a>
+            <a href="/favoritos.html">Receitas favoritadas</a>
+            <div class="dropdown-user">
+                <a href="/login.html" class="dropdown-btn" aria-label="Conta"><img class="pesquisar-img" src="/assets/icons/icone-perfil.png" alt="Perfil"></a>
+                <div class="dropdown-content-user"><a href="/login.html">Entrar</a><a href="/cadastro.html">Cadastrar</a></div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-colorida">
+        <form class="receita form-publicar" id="form-publicar">
+            <h1>Publicar receita</h1>
+
+            <label for="nome-receita">Nome da receita</label>
+            <input id="nome-receita" type="text" maxlength="100" required>
+
+            <label for="descricao-receita">Descrição curta</label>
+            <input id="descricao-receita" type="text" maxlength="255" required>
+
+            <div class="publicar-linha">
+                <label>Categoria
+                    <select id="categoria-receita" required><option value="">Selecione</option></select>
+                </label>
+                <label>Dificuldade
+                    <select id="dificuldade-receita" required>
+                        <option value="">Selecione</option>
+                        <option>Fácil</option>
+                        <option>Médio</option>
+                        <option>Difícil</option>
+                    </select>
+                </label>
+                <label>Tempo (minutos)
+                    <input id="tempo-receita" type="number" min="1" max="10080" step="1" required>
+                </label>
+            </div>
+
+            <label for="foto-receita">Foto (opcional)</label>
+            <input id="foto-receita" type="file" accept="image/jpeg,image/png,image/webp">
+
+            <fieldset>
+                <legend>Ingredientes</legend>
+                <div id="lista-campos-ingredientes"></div>
+                <button type="button" class="publicar-adicionar" id="adicionar-ingrediente">Adicionar ingrediente</button>
+            </fieldset>
+
+            <label for="preparo-receita">Modo de preparo (um passo por linha)</label>
+            <textarea id="preparo-receita" rows="8" maxlength="5000" required></textarea>
+
+            <p class="form-mensagem" id="mensagem-publicar" role="alert"></p>
+            <button type="submit" class="botao" id="botao-publicar">Publicar receita</button>
+        </form>
+    </main>
+
+    <script src="/scripts/dropdown.js" defer></script>
+    <script src="/scripts/app.js" defer></script>
+    <script src="/scripts/publicar.js" defer></script>
+</body>
+</html>

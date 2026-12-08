@@ -1,6 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const pool = require('../config/database');
+const { urlFotoPerfil } = require('./users.routes');
 
 const router = express.Router();
 
@@ -131,8 +132,24 @@ router.post('/login', async (req, res) => {
     }
 });
 
-router.get('/me', (req, res) => {
-    res.json({ usuario: req.session && req.session.usuario ? req.session.usuario : null });
+// Dados do usuário logado, incluindo a foto de perfil (buscada no banco a cada chamada,
+// assim uma foto trocada aparece em todas as abas sem precisar refazer o login).
+router.get('/me', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const usuario = req.session && req.session.usuario ? req.session.usuario : null;
+    if (!usuario) return res.json({ usuario: null });
+
+    try {
+        const [linhas] = await pool.execute(
+            'SELECT foto_atualizada FROM Usuario WHERE id = ? LIMIT 1',
+            [usuario.id]
+        );
+        const fotoAtualizada = linhas.length ? linhas[0].foto_atualizada : null;
+        res.json({ usuario: { ...usuario, foto_url: urlFotoPerfil(usuario.id, fotoAtualizada) } });
+    } catch (error) {
+        console.error('Erro ao buscar usuário logado:', error.message);
+        res.json({ usuario: { ...usuario, foto_url: null } });
+    }
 });
 
 router.post('/logout', (req, res) => {

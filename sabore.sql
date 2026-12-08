@@ -1,4 +1,3 @@
-
 CREATE DATABASE sabore;
 USE sabore;
 
@@ -9,7 +8,9 @@ CREATE TABLE Usuario (
     email VARCHAR(100) NOT NULL UNIQUE,
     senha VARCHAR(255) NOT NULL,
     data_nasc DATE,
-    descricao VARCHAR(255)
+    descricao VARCHAR(255),
+    foto MEDIUMBLOB NULL,          -- foto de perfil (opcional)
+    foto_atualizada DATETIME NULL  -- muda a cada troca de foto
 );
 
 -- Tabela de categorias
@@ -32,11 +33,16 @@ CREATE TABLE Receitas (
     dificuldade ENUM('Fácil', 'Médio', 'Difícil'),
     tempo_preparo INT,
     modo_preparo TEXT,
-    imagem BLOB,
+    imagem MEDIUMBLOB,
     id_categoria INT NOT NULL,
+    id_usuario INT NULL, -- autor (NULL nas receitas de demonstração)
 
     FOREIGN KEY (id_categoria)
-        REFERENCES Categorias(id)
+        REFERENCES Categorias(id),
+
+    CONSTRAINT fk_receita_usuario
+        FOREIGN KEY (id_usuario)
+        REFERENCES Usuario(id)
 );
 
 -- Tabela associativa entre receitas e ingredientes
@@ -75,6 +81,8 @@ CREATE TABLE Curtidas(
       id_usuario INT NOT NULL,
       id_receita INT NOT NULL,
       data_curtida DATE,
+
+    CONSTRAINT uk_curtida_usuario_receita UNIQUE (id_usuario, id_receita),
 
     FOREIGN KEY (id_usuario)
         REFERENCES Usuario(id),
@@ -346,4 +354,3 @@ INSERT INTO Comentarios (conteudo, id_usuario, id_receita) VALUES
 ('Uma receita prática para o dia a dia.', 18, 18),
 ('O molho combinou perfeitamente com a massa.', 19, 19),
 ('Muito cremoso e fácil de fazer.', 20, 20);
-

@@ -147,3 +147,131 @@ button:disabled {
         padding: 22px 20px 28px;
     }
 }
+
+/* Publicar receita */
+.form-publicar {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 28px 32px 36px;
+}
+
+.form-publicar h1 {
+    margin: 0 0 8px;
+}
+
+.form-publicar label,
+.form-publicar legend {
+    color: var(--marrom);
+    font-weight: 700;
+}
+
+.form-publicar input,
+.form-publicar select,
+.form-publicar textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid var(--cinza-escuro);
+    border-radius: var(--raio-sm);
+    font: inherit;
+    font-weight: 400;
+    background: white;
+}
+
+.form-publicar fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.publicar-linha {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+}
+
+.publicar-ingrediente {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 2fr auto;
+    gap: 8px;
+    margin: 8px 0;
+}
+
+.publicar-ingrediente button,
+.publicar-adicionar {
+    padding: 8px 12px;
+    border: 1px solid var(--marrom);
+    border-radius: var(--raio-sm);
+    background: white;
+    color: var(--marrom);
+    font: inherit;
+    cursor: pointer;
+}
+
+.form-publicar .botao {
+    align-self: flex-start;
+    border: 0;
+    font: inherit;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .form-publicar {
+        padding: 22px 20px 28px;
+    }
+
+    .publicar-ingrediente {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+/* Foto de perfil no lugar do ícone de usuário */
+.dropdown-user .dropdown-btn img.foto-perfil {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 0 2px var(--ouro);
+}
+
+/* Aviso mostrado no lugar do formulário de comentário para quem não está logado */
+.aviso-login {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-bottom: 24px;
+    padding: 16px 18px;
+    border: 1px solid var(--areia);
+    border-radius: var(--raio-sm);
+    background: var(--off-white);
+}
+
+.aviso-login[hidden],
+.form-comentario[hidden] {
+    display: none;
+}
+
+.aviso-login p {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--texto);
+}
+
+.aviso-login a {
+    padding: 8px 16px;
+    border-radius: var(--raio-sm);
+    font-weight: 700;
+}
+
+.aviso-login .link-entrar {
+    background: var(--marrom);
+    color: white;
+}
+
+.aviso-login .link-cadastrar {
+    border: 1px solid var(--marrom);
+    color: var(--marrom);
+}

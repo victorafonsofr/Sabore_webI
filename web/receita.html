@@ -46,8 +46,13 @@
 
             <section class="comentarios" id="comentarios">
                 <h2>Comentários</h2>
-                <form class="form-comentario" id="form-comentario">
-                    <label for="conteudo-comentario">Deixe seu comentário (é necessário entrar na conta):</label>
+                <div class="aviso-login" id="aviso-login-comentario" hidden>
+                    <p>Entre na sua conta para comentar.</p>
+                    <a class="link-entrar" href="/login.html">Entrar</a>
+                    <a class="link-cadastrar" href="/cadastro.html">Criar conta</a>
+                </div>
+                <form class="form-comentario" id="form-comentario" hidden>
+                    <label for="conteudo-comentario">Deixe seu comentário:</label>
                     <textarea id="conteudo-comentario" maxlength="500" required placeholder="Compartilhe sua experiência com a receita..."></textarea>
                     <p class="form-mensagem" id="mensagem-comentario" role="alert" aria-live="polite"></p>
                     <button type="submit">Publicar comentário</button>
