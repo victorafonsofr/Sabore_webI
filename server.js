@@ -8,6 +8,9 @@ const session = require('express-session');
 const pool = require('./src/config/database');
 const authRoutes = require('./src/routes/auth.routes');
 const recipeRoutes = require('./src/routes/recipes.routes');
+const likeRoutes = require('./src/routes/likes.routes');
+const userRoutes = require('./src/routes/users.routes');
+const commentRoutes = require('./src/routes/comments.routes');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -49,6 +52,9 @@ app.get('/api/health', async (req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api', recipeRoutes);
+app.use('/api', likeRoutes);
+app.use('/api', userRoutes);
+app.use('/api', commentRoutes);
 
 // O frontend continua na pasta web. Assets e scripts são publicados separadamente.
 app.use('/assets', express.static(path.join(__dirname, 'assets')));

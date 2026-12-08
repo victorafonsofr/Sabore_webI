@@ -13,6 +13,20 @@
         return resultado;
     }
 
+    // Para onde ir depois de entrar: a página de origem (?voltar=) ou a inicial.
+    // Só aceita caminhos internos, para ninguém usar o link para mandar o usuário a outro site.
+    const voltar = new URLSearchParams(window.location.search).get('voltar');
+    const destino = voltar && voltar.startsWith('/') && !voltar.startsWith('//') && !voltar.includes('\\')
+        ? voltar
+        : '/index.html';
+
+    // Mantém o ?voltar= ao alternar entre login e cadastro.
+    if (voltar) {
+        document.querySelectorAll('a[href="/cadastro.html"], a[href="/login.html"]').forEach((link) => {
+            link.href = `${link.getAttribute('href')}?voltar=${encodeURIComponent(destino)}`;
+        });
+    }
+
     const formularioLogin = document.getElementById('form-login');
     if (formularioLogin) {
         formularioLogin.addEventListener('submit', async (evento) => {
@@ -27,7 +41,7 @@
                     email: document.getElementById('email').value.trim(),
                     senha: document.getElementById('senha').value
                 });
-                window.location.href = 'index.html';
+                window.location.href = destino;
             } catch (erro) {
                 mensagem.textContent = erro.message;
             } finally {
@@ -60,7 +74,7 @@
                     data_nasc: document.getElementById('data-nasc').value || null,
                     descricao: document.getElementById('descricao').value.trim() || null
                 });
-                window.location.href = 'index.html';
+                window.location.href = destino;
             } catch (erro) {
                 mensagem.textContent = erro.message;
             } finally {
