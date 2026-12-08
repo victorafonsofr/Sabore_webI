@@ -328,19 +328,222 @@
         desenhar();
     }
 
-    function criarComentario(comentario) {
+    const ICONE_USUARIO = '/assets/icons/icone-perfil.png';
+
+    function formatarData(valor) {
+        return valor ? new Date(valor).toLocaleString('pt-BR') : '';
+    }
+
+    // Monta um comentário. Quando o autor é o usuário logado, aparecem os botões Editar e Excluir.
+    // "acoes" recebe o que fazer ao salvar a edição e ao excluir.
+    function criarComentario(comentario, usuario, acoes) {
         const item = document.createElement('article');
         item.className = 'comentario';
+        item.dataset.id = comentario.id;
+
+        const cabecalho = document.createElement('div');
+        cabecalho.className = 'comentario-cabecalho';
+
+        const foto = document.createElement('img');
+        foto.className = 'comentario-foto';
+        foto.alt = '';
+        foto.src = comentario.foto_usuario_url || ICONE_USUARIO;
+        foto.addEventListener('error', () => { foto.src = ICONE_USUARIO; }, { once: true });
+
         const autor = document.createElement('strong');
         autor.textContent = comentario.nome_usuario;
+
         const data = document.createElement('small');
-        data.textContent = comentario.data_comentario
-            ? new Date(comentario.data_comentario).toLocaleString('pt-BR')
-            : '';
+        data.textContent = formatarData(comentario.data_comentario);
+        if (comentario.data_edicao) {
+            data.textContent += ' (editado)';
+            data.title = `Editado em ${formatarData(comentario.data_edicao)}`;
+        }
+
+        cabecalho.append(foto, autor, data);
+
         const texto = document.createElement('p');
         texto.textContent = comentario.conteudo;
-        item.append(autor, data, texto);
+
+        item.append(cabecalho, texto);
+
+        const ehAutor = usuario && usuario.id === comentario.id_usuario;
+        if (!ehAutor) return item;
+
+        const botoes = document.createElement('div');
+        botoes.className = 'comentario-acoes';
+
+        const editar = document.createElement('button');
+        editar.type = 'button';
+        editar.textContent = 'Editar';
+
+        const excluir = document.createElement('button');
+        excluir.type = 'button';
+        excluir.textContent = 'Excluir';
+        excluir.className = 'perigo';
+
+        botoes.append(editar, excluir);
+        item.appendChild(botoes);
+
+        // Troca o texto por uma caixa de edição com Salvar e Cancelar.
+        editar.addEventListener('click', () => {
+            const edicao = document.createElement('div');
+            edicao.className = 'comentario-edicao';
+
+            const campo = document.createElement('textarea');
+            campo.maxLength = 500;
+            campo.value = comentario.conteudo;
+            campo.setAttribute('aria-label', 'Editar comentário');
+
+            const aviso = document.createElement('p');
+            aviso.className = 'form-mensagem';
+            aviso.setAttribute('role', 'alert');
+
+            const salvar = document.createElement('button');
+            salvar.type = 'button';
+            salvar.textContent = 'Salvar';
+
+            const cancelar = document.createElement('button');
+            cancelar.type = 'button';
+            cancelar.textContent = 'Cancelar';
+
+            const botoesEdicao = document.createElement('div');
+            botoesEdicao.className = 'comentario-acoes';
+            botoesEdicao.append(salvar, cancelar);
+
+            edicao.append(campo, aviso, botoesEdicao);
+            texto.replaceWith(edicao);
+            botoes.hidden = true;
+            campo.focus();
+
+            function fechar() {
+                edicao.replaceWith(texto);
+                botoes.hidden = false;
+            }
+
+            cancelar.addEventListener('click', fechar);
+
+            salvar.addEventListener('click', async () => {
+                const conteudo = campo.value.trim();
+                if (!conteudo) {
+                    aviso.textContent = 'O comentário não pode ficar vazio.';
+                    return;
+                }
+                salvar.disabled = true;
+                cancelar.disabled = true;
+                try {
+                    await acoes.aoEditar(comentario.id, conteudo, item);
+                } catch (erro) {
+                    aviso.textContent = erro.message;
+                    salvar.disabled = false;
+                    cancelar.disabled = false;
+                }
+            });
+        });
+
+        excluir.addEventListener('click', async () => {
+            if (!window.confirm('Excluir este comentário? Isso não pode ser desfeito.')) return;
+            excluir.disabled = true;
+            try {
+                await acoes.aoExcluir(comentario.id, item);
+            } catch (erro) {
+                excluir.disabled = false;
+                window.alert(erro.message);
+            }
+        });
+
         return item;
+    }
+
+    // Seção de comentários da página da receita: listar, publicar, editar e excluir.
+    function iniciarComentarios(idReceita, comentariosIniciais, usuario) {
+        const lista = document.getElementById('lista-comentarios');
+        const formulario = document.getElementById('form-comentario');
+        const campo = document.getElementById('conteudo-comentario');
+        const avisoComentario = document.getElementById('mensagem-comentario');
+        const avisoLogin = document.getElementById('aviso-login-comentario');
+
+        // Comentar exige conta: sem login, o formulário dá lugar a um aviso com os links.
+        function mostrarAvisoLogin() {
+            formulario.hidden = true;
+            avisoLogin.querySelector('.link-entrar').href = urlLogin();
+            avisoLogin.querySelector('.link-cadastrar').href = urlLogin('cadastro');
+            avisoLogin.hidden = false;
+        }
+
+        function mostrarVazioSeNecessario() {
+            const vazio = lista.querySelector('.comentarios-vazio');
+            const temComentario = lista.querySelector('.comentario') !== null;
+            if (temComentario && vazio) vazio.remove();
+            if (!temComentario && !vazio) {
+                const aviso = document.createElement('p');
+                aviso.className = 'comentarios-vazio';
+                aviso.textContent = 'Ainda não há comentários para esta receita.';
+                lista.appendChild(aviso);
+            }
+        }
+
+        const acoes = {
+            async aoEditar(idComentario, conteudo, elemento) {
+                try {
+                    const resultado = await requisicao(`/api/comentarios/${idComentario}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ conteudo })
+                    });
+                    elemento.replaceWith(criarComentario(resultado.comentario, usuario, acoes));
+                } catch (erro) {
+                    if (erro.status === 401) irParaLogin();
+                    throw erro;
+                }
+            },
+            async aoExcluir(idComentario, elemento) {
+                try {
+                    await requisicao(`/api/comentarios/${idComentario}`, { method: 'DELETE' });
+                    elemento.remove();
+                    mostrarVazioSeNecessario();
+                } catch (erro) {
+                    if (erro.status === 401) irParaLogin();
+                    throw erro;
+                }
+            }
+        };
+
+        lista.innerHTML = '';
+        comentariosIniciais.forEach((comentario) => lista.appendChild(criarComentario(comentario, usuario, acoes)));
+        mostrarVazioSeNecessario();
+
+        if (!usuario) {
+            mostrarAvisoLogin();
+            return;
+        }
+
+        formulario.hidden = false;
+        avisoLogin.hidden = true;
+
+        formulario.addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+            const botao = formulario.querySelector('button[type="submit"]');
+            avisoComentario.textContent = '';
+            botao.disabled = true;
+
+            try {
+                const resultado = await requisicao(`/api/receitas/${encodeURIComponent(idReceita)}/comentarios`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ conteudo: campo.value.trim() })
+                });
+                lista.prepend(criarComentario(resultado.comentario, usuario, acoes));
+                mostrarVazioSeNecessario();
+                campo.value = '';
+            } catch (erro) {
+                // A sessão pode ter expirado enquanto a pessoa escrevia.
+                if (erro.status === 401) mostrarAvisoLogin();
+                else avisoComentario.textContent = erro.message;
+            } finally {
+                botao.disabled = false;
+            }
+        });
     }
 
     async function iniciarDetalheReceita() {
@@ -422,58 +625,7 @@
                 passos.appendChild(item);
             });
 
-            const listaComentarios = document.getElementById('lista-comentarios');
-            listaComentarios.innerHTML = '';
-            if (receita.comentarios.length === 0) {
-                const vazio = document.createElement('p');
-                vazio.textContent = 'Ainda não há comentários para esta receita.';
-                listaComentarios.appendChild(vazio);
-            } else {
-                receita.comentarios.forEach((comentario) => listaComentarios.appendChild(criarComentario(comentario)));
-            }
-
-            const formulario = document.getElementById('form-comentario');
-            const avisoComentario = document.getElementById('mensagem-comentario');
-            const avisoLogin = document.getElementById('aviso-login-comentario');
-
-            // Comentar exige conta: sem login, o formulário dá lugar a um aviso com os links.
-            function mostrarAvisoLogin() {
-                formulario.hidden = true;
-                avisoLogin.querySelector('.link-entrar').href = urlLogin();
-                avisoLogin.querySelector('.link-cadastrar').href = urlLogin('cadastro');
-                avisoLogin.hidden = false;
-            }
-
-            if (await obterUsuario()) {
-                formulario.hidden = false;
-                avisoLogin.hidden = true;
-            } else {
-                mostrarAvisoLogin();
-            }
-
-            formulario.addEventListener('submit', async (evento) => {
-                evento.preventDefault();
-                const campo = document.getElementById('conteudo-comentario');
-                const botao = formulario.querySelector('button[type="submit"]');
-                avisoComentario.textContent = '';
-                botao.disabled = true;
-
-                try {
-                    const resultado = await requisicao(`/api/receitas/${encodeURIComponent(id)}/comentarios`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ conteudo: campo.value.trim() })
-                    });
-                    listaComentarios.prepend(criarComentario(resultado.comentario));
-                    campo.value = '';
-                } catch (erro) {
-                    // A sessão pode ter expirado enquanto a pessoa escrevia.
-                    if (erro.status === 401) mostrarAvisoLogin();
-                    else avisoComentario.textContent = erro.message;
-                } finally {
-                    botao.disabled = false;
-                }
-            });
+            iniciarComentarios(id, receita.comentarios, await obterUsuario());
         } catch (erro) {
             mensagem.textContent = erro.message;
         }

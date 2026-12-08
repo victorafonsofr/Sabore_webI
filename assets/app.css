@@ -275,3 +275,74 @@ button:disabled {
     border: 1px solid var(--marrom);
     color: var(--marrom);
 }
+
+/* Comentários: foto do autor, editar e excluir */
+.comentario-cabecalho {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+}
+
+.comentario-cabecalho strong {
+    margin-right: 0;
+}
+
+.comentario-foto {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--off-white);
+}
+
+.comentario-acoes {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.comentario-acoes[hidden] {
+    display: none;
+}
+
+.comentario-acoes button {
+    border: 1px solid var(--marrom);
+    border-radius: var(--raio-sm);
+    padding: 6px 14px;
+    background: transparent;
+    color: var(--marrom);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.comentario-acoes button:first-child:not(.perigo) {
+    background: var(--marrom);
+    color: white;
+}
+
+.comentario-acoes button.perigo {
+    border-color: #b3261e;
+    color: #b3261e;
+}
+
+.comentario-acoes button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.comentario-edicao {
+    margin-top: 8px;
+}
+
+.comentario-edicao textarea {
+    width: 100%;
+    min-height: 80px;
+    resize: vertical;
+    padding: 10px;
+    border: 1px solid var(--areia);
+    border-radius: var(--raio-sm);
+    font: inherit;
+}

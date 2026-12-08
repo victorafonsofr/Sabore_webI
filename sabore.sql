@@ -66,6 +66,7 @@ CREATE TABLE Comentarios (
     id INT PRIMARY KEY AUTO_INCREMENT,
     conteudo VARCHAR(500) NOT NULL,
     data_comentario DATETIME DEFAULT CURRENT_TIMESTAMP,
+    data_edicao DATETIME NULL,     -- preenchida quando o autor edita o comentário
     id_usuario INT NOT NULL,
     id_receita INT NOT NULL,
 

@@ -2,6 +2,7 @@ const express = require('express');
 const pool = require('../config/database');
 const requireAuth = require('../middleware/require-auth');
 const { tipoImagem } = require('../utils/imagem');
+const { buscarComentarios } = require('./comments.routes');
 
 const router = express.Router();
 
@@ -239,15 +240,7 @@ router.get('/receitas/:id', async (req, res) => {
             [id]
         );
 
-        const [comentarios] = await pool.execute(
-            `SELECT c.id, c.conteudo, c.data_comentario,
-                    u.id AS id_usuario, u.nome AS nome_usuario
-             FROM Comentarios c
-             INNER JOIN Usuario u ON u.id = c.id_usuario
-             WHERE c.id_receita = ?
-             ORDER BY c.data_comentario DESC, c.id DESC`,
-            [id]
-        );
+        const comentarios = await buscarComentarios(id);
 
         const receita = receitas[0];
         res.json({
@@ -259,40 +252,6 @@ router.get('/receitas/:id', async (req, res) => {
     } catch (error) {
         console.error('Erro ao buscar receita:', error.message);
         res.status(500).json({ erro: 'Não foi possível carregar esta receita.' });
-    }
-});
-
-router.post('/receitas/:id/comentarios', requireAuth, async (req, res) => {
-    const id = idValido(req.params.id);
-    const conteudo = String(req.body.conteudo || '').trim();
-
-    if (!id) return res.status(400).json({ erro: 'Identificador de receita inválido.' });
-    if (!conteudo || conteudo.length > 500) {
-        return res.status(400).json({ erro: 'O comentário deve ter entre 1 e 500 caracteres.' });
-    }
-
-    try {
-        const [receitas] = await pool.execute('SELECT id FROM Receitas WHERE id = ? LIMIT 1', [id]);
-        if (receitas.length === 0) return res.status(404).json({ erro: 'Receita não encontrada.' });
-
-        const [resultado] = await pool.execute(
-            'INSERT INTO Comentarios (conteudo, id_usuario, id_receita) VALUES (?, ?, ?)',
-            [conteudo, req.session.usuario.id, id]
-        );
-
-        const [comentarios] = await pool.execute(
-            `SELECT c.id, c.conteudo, c.data_comentario,
-                    u.id AS id_usuario, u.nome AS nome_usuario
-             FROM Comentarios c
-             INNER JOIN Usuario u ON u.id = c.id_usuario
-             WHERE c.id = ? LIMIT 1`,
-            [resultado.insertId]
-        );
-
-        res.status(201).json({ comentario: comentarios[0] });
-    } catch (error) {
-        console.error('Erro ao salvar comentário:', error.message);
-        res.status(500).json({ erro: 'Não foi possível publicar o comentário.' });
     }
 });
 
